@@ -1,0 +1,211 @@
+---
+title: "R Tip of the Day"
+subtitle: "ggrepel"
+author: "Isaac Aguilar Romano"
+date: "Dec 2026"
+format: 
+  revealjs:
+    slide-number: true
+    chalkboard:
+      buttons: false
+    preview-links: auto
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(ggrepel)
+
+spotify <- read.csv("top50.csv", fileEncoding = "Latin1")
+```
+
+## {auto-animate=true}
+
+::: {style="margin-top: 100px;"}
+An intro to ggrepel
+:::
+
+## {auto-animate=true}
+::: {style="margin-top: 200px; font-size: 2.5em; color: red;"}
+An intro to ggrepel
+:::
+
+## What is ggrepel?
+
+::: incremental
+- An extension for ggplot2 that prevents text labels from overlapping on your plots.
+- ggrepel has two main functions to memorize "geom_text_repel()" and "geom_label_repel()". All of its extra power comes from arguments like max.overlaps, box.padding, segment.color, and more. 
+:::
+
+
+## Before & After: geom_text() {auto-animate=true}
+Using top 50 Spotify songs from 2019, standard geom_text() creates an overlap chart.
+
+```{r}
+
+ggplot(spotify, aes(x = Danceability, y = Energy, label = Track.Name)) +
+  geom_point(color = "red") +
+  geom_text() +
+  theme_minimal() +
+  labs(title = "Standard geom_text()")
+```
+
+
+
+## Before & After: geom_text_repel() {auto-animate=true}
+Swapping one function turns that messy overlap chart into a readable chart.
+```{r}
+
+ggplot(spotify, aes(x = Danceability, y = Energy, label = Track.Name)) +
+  geom_point(color = "red") +
+  geom_text_repel(size = 3, box.padding = 0.35, max.overlaps = 15) +
+  theme_minimal() +
+  labs(title = "Fixed with geom_text_repel()")
+  
+```
+
+
+
+## Key Functions: Text vs Label Boxes 
+
+
+## geom_text_repel()
+Plain text with connecting leader lines.
+
+
+```{r}
+ggplot(spotify, aes(x = Danceability, y = Energy, label = Track.Name)) +
+  geom_point(color = "red") +
+  geom_text_repel(size = 3, max.overlaps = 15) +
+  theme_minimal()
+```
+
+
+## geom_label_repel()
+Adds a clean background box behind each label.
+
+```{r}
+ggplot(spotify, aes(x = Danceability, y = Energy, label = Track.Name)) +
+  geom_point(color = "red") +
+  geom_label_repel(size = 3, box.padding = 0.35, max.overlaps = 15)+
+  theme_minimal()
+```
+
+## Useful Arguments
+
+::: incremental
+- max.overlaps : Control how many labels get hidden crowded
+:::
+
+::: {.fragment .fade-in}
+- box.padding : Space around each text box
+:::
+
+::: {.fragment .fade-left}
+- min.segment.length : controls how far a label is before drawing a connecting line.
+:::
+
+
+## Argument 1: max.overlaps
+- max.overlaps controls how many overlapping labels ggrepel will hide before giving up on a crowded area. 
+
+## (max.overlaps = 5) 
+
+Hides labels in clusters so the chart stays uncluttered and easy to read. 
+
+```{r}
+ggplot(spotify, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_text_repel(size = 3, max.overlaps = 5) +
+  theme_minimal() +
+  labs(title = "Hides Crowded Labels")
+```
+
+## (max.overlaps = Inf)
+Setting it to infinity forces every single song label into the plot, even in tight clusters.
+
+```{r}
+ggplot(spotify, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_text_repel(size = 3, max.overlaps = Inf) +
+  theme_minimal() +
+  labs(title = "Shows All Labels")
+```
+
+## Argument 2: box.padding
+- box.padding adjusts the invisible buffer zone around each label (shown on the top 15 songs)
+
+## Tight (box.padding = 0.1)
+A small padding value lets the label boxes sit right next to their red data points
+
+```{r}
+top15 <- spotify |> slice_head(n = 15)
+```
+
+```{r}
+ggplot(top15, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_label_repel(size = 3, box.padding = 0.1) +
+  theme_minimal()
+```
+
+## Wide (box.padding = 1.0)
+Increasing padding creates a wider force field, pushing boxes farther out with longer lines.  
+
+```{r}
+ggplot(top15, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_label_repel(size = 3, box.padding = 1) +
+  theme_minimal()
+
+```
+
+## Argument 3: min.segment.length
+- min.segment.length sets the minimum distance a label must move before ggrepel draws a connection leader line.
+
+## (min.segment.length = 0.5)
+Labels that stay close to their data point don't get a line.
+
+```{r}
+ggplot(top15, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_text_repel(size = 3, min.segment.length = 0.5) +
+  theme_minimal() +
+  labs(title = "Lines Only for Far Labels")
+```
+
+## (min.segment.length = 0)
+Setting it to 0 forces a leader line for every single label, so every point is linked. 
+
+```{r}
+ggplot(top15, aes(Danceability, Energy, label = Track.Name)) +
+  geom_point(color = "red", size = 2.5) +
+  geom_text_repel(size = 3, min.segment.length = 0) +
+  theme_minimal() +
+  labs(title = "Every Label Gets a Line")
+```
+
+
+## Quick Recap
+
+::: incremental
+
+- When to use it? Anytime scatter plot labels overlap and become unreadable.
+- Two main functions "geom_text_repel()" for plain text, "geom_label_repel" for boxed labels.
+-  key arguments 
+- "max.overlaps" controls the trade off between cleanlines and showing every label.
+- "box.padding" controls how much space each label has. 
+- "min.segment.length" controls how far a label moves before drawing a connecting line.
+:::
+
+## Preview Links
+
+Here's a link with even more examples and documentation on ggrepel:
+
+::: {style="text-align: center; margin-top: 1em"}
+[The ggrepel package](https://ggrepel.slowkow.com/){preview-link="true" style="text-align: center"}
+:::
+
+## Thank you
